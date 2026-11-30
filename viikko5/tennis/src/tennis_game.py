@@ -2,54 +2,42 @@ class TennisGame:
     def __init__(self, player1_name, player2_name):
         self.player1_name = player1_name
         self.player2_name = player2_name
-        self.m_score1 = 0
-        self.m_score2 = 0
+        score = 0
+        self.player_scores = {self.player1_name: score, self.player2_name: score}
 
     def won_point(self, player_name):
-        if player_name == "player1":
-            self.m_score1 = self.m_score1 + 1
-        else:
-            self.m_score2 = self.m_score2 + 1
+        point = 1
+        self.player_scores[player_name] += point
 
     def get_score(self):
-        score = ""
-        temp_score = 0
+        player1_score = self.player_scores[self.player1_name]
+        player2_score = self.player_scores[self.player2_name]
+        
+        if player1_score == player2_score:
+            return self.EqualState(player1_score)
 
-        if self.m_score1 == self.m_score2:
-            if self.m_score1 == 0:
-                score = "Love-All"
-            elif self.m_score1 == 1:
-                score = "Fifteen-All"
-            elif self.m_score1 == 2:
-                score = "Thirty-All"
-            else:
-                score = "Deuce"
-        elif self.m_score1 >= 4 or self.m_score2 >= 4:
-            minus_result = self.m_score1 - self. m_score2
+        elif player1_score >= 4 or player2_score >= 4:
+            score_difference = player1_score - player2_score
+            return self.endGameState(score_difference)
 
-            if minus_result == 1:
-                score = "Advantage player1"
-            elif minus_result == -1:
-                score = "Advantage player2"
-            elif minus_result >= 2:
-                score = "Win for player1"
-            else:
-                score = "Win for player2"
         else:
-            for i in range(1, 3):
-                if i == 1:
-                    temp_score = self.m_score1
-                else:
-                    score = score + "-"
-                    temp_score = self.m_score2
+            return self.EarlyGameState(player1_score, player2_score)
 
-                if temp_score == 0:
-                    score = score + "Love"
-                elif temp_score == 1:
-                    score = score + "Fifteen"
-                elif temp_score == 2:
-                    score = score + "Thirty"
-                elif temp_score == 3:
-                    score = score + "Forty"
+    def EqualState(self, player1_score):
+        result = {0: "Love-All", 1: "Fifteen-All", 2: "Thirty-All"}
+        return result.get(player1_score, "Deuce")
 
-        return score
+    def endGameState(self, score_difference):
+        result = {1: "Advantage player1", -1: "Advantage player2"}
+
+        if score_difference >= 2:
+            return "Win for player1"
+        elif score_difference <= -2:
+            return "Win for player2"
+        
+        return result.get(score_difference)
+
+    def EarlyGameState(self, player1_score, player2_score):
+        score = {0: "Love", 1: "Fifteen", 2: "Thirty", 3: "Forty"}
+        
+        return score[player1_score] + "-" + score[player2_score]
