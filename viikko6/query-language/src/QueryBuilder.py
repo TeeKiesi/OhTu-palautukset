@@ -18,3 +18,6 @@ class QueryBuilder:
 
     def one_of(self, *matchers):
         return QueryBuilder(lambda: And(self._create_query(), Or(*matchers)))
+
+    def test(self, player):
+        return self._create_query().test(player)
